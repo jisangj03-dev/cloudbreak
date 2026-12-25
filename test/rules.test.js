@@ -65,7 +65,7 @@ test('perfect play reaches the maximum and names no blind side', () => {
   assert.equal(rounds.reduce((s, x) => s + x.result.points, 0), r.MAX_SCORE);
   assert.equal(r.titleFor(r.MAX_SCORE), 'Unlimited visibility');
   assert.equal(r.titleFor(0), 'Grounded by fog');
-  assert.deepEqual(r.readOut(rounds), { total: 24, kept: 24, miss: 0, blind: null, advice: 'You kept every one of them. Nothing left to fix.' });
+  assert.deepEqual(r.readOut(rounds), { total: 24, kept: 24, miss: 0, blind: null, advice: 'You kept every one of them. Now aim for dead center.' });
 });
 
 test('a player who loses everything on the left is told so', () => {
@@ -122,4 +122,9 @@ test('the next round stays hidden until the clouds have shut', () => {
 test('pairing counts the clean read bonus', () => {
   const l = layout([at(0.4, 0.4), at(0.5, 0.4)]);
   assert.equal(r.scoreRound(l, [at(0.4245, 0.4656), at(0.43, 0.4)]).points, 214);
+});
+
+test('pairing never gives up a point for a shorter distance', () => {
+  const pins = [at(0.2023653, 0.3085818), at(0.4897619, 0.5080305), at(0.8730854, 0.7282235), at(0.8662159, 0.6657553), at(0.988134, 0.9973951)];
+  assert.equal(r.scoreRound(r.buildRun(1876)[7], pins).points, 87);
 });

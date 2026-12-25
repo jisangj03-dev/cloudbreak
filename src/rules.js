@@ -68,8 +68,8 @@ export function match(foes, pins) {
       used.add(p);
       pick[i] = p;
       const d = distance(foes[i], pins[p]);
-      // Points first; distance settles pairings that score the same.
-      walk(i + 1, cost + (100 - pointsFor(d)) + d);
+      // Points first. Scaled this small, distance can only settle pairings that score the same.
+      walk(i + 1, cost + (100 - pointsFor(d)) + d / 1000);
       used.delete(p);
     }
     if (foes.length - i > pins.length - used.size) {
@@ -101,7 +101,6 @@ export function scoreRound(layout, pins) {
 /** What the run says about the player: how much was kept, and where the misses were. */
 export function readOut(rounds) {
   const all = rounds.flatMap((r) => r.result.hits.map((h) => ({ ...h, at: r.layout.foes[h.foe], from: r.layout.beacon })));
-  const placed = all.filter((h) => h.pin >= 0);
   const mean = (list) => (list.length ? list.reduce((s, h) => s + Math.min(h.miss, EDGE), 0) / list.length : 0);
   const kept = all.filter((h) => h.miss <= CLEAN).length;
   const far = (h) => distance(h.at, h.from) > 0.35;
@@ -118,12 +117,12 @@ export function readOut(rounds) {
   const wide = all.filter(far);
   const near = all.filter((h) => !far(h));
   const wideWorse = wide.length >= 5 && near.length >= 5 && mean(wide) > 1.35 * mean(near) && mean(wide) > 0.05;
-  return { total: all.length, kept, miss: mean(placed), blind, advice: adviceFor(rounds, { missed: all.length - kept, blind, wideWorse }) };
+  return { total: all.length, kept, miss: mean(all), blind, advice: adviceFor(rounds, { missed: all.length - kept, blind, wideWorse }) };
 }
 
 /** One sentence to take into the next run. There is always one. */
 function adviceFor(rounds, { missed, blind, wideWorse }) {
-  if (!missed) return 'You kept every one of them. Nothing left to fix.';
+  if (!missed) return 'You kept every one of them. Now aim for dead center.';
   if (blind) return `You lose track of the ${blind} of the map. Look there first next time.`;
   if (wideWorse) return 'You lose the ones far from the bomb. Check the edges first next time.';
   const lost = rounds.map((r) => ({ n: r.result.hits.length, lost: r.result.hits.filter((h) => h.miss > CLEAN).length }));

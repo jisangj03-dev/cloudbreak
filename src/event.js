@@ -1,5 +1,5 @@
 // The one place to dress the game for an event. Empty lines are simply not shown.
-// Pictures are files in this folder, so they also work offline: 'sponsor.svg', 'qr.svg'.
+// Pictures are files next to index.html, so they also work offline: 'sponsor.svg', 'qr.svg'.
 const EVENT = {
   name: '', // 'Fan Fest, hall 3'
   line: '', // 'Scan to follow the team'

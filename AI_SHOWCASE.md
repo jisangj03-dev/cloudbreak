@@ -17,12 +17,12 @@ We used IntelliJ IDEA 2026.3.2, both from the command line (`idea64 inspect`) an
 | Finding | First run | After fixes | What we did |
 |---|---|---|---|
 | Comma expression, `src/audio.js` | 1 | 0 | Split it into separate statements |
-| Exception thrown and caught in the same function, `serve.mjs` | 1 | 0 | Return the 404 directly |
+| Exception thrown and caught in the same function, `serve.mjs` | 1 | 0 | Return the 404 directly for a blocked path |
 | Type mismatch, `src/sky.js` | 1 | 0 | Pass the URL as a string |
 | Grammar, `README.md` | 2 | 0 | Rewrote both sentences |
 | Repeated lookup, `src/main.js` | 6 | 4 | Kept the counter element in one variable |
 
-Both runs were command-line inspections on 24 December 2026, at 01:21 and 12:39 Korea time. All ten rule tests we had then passed after the changes. There are thirteen now.
+Both runs were command-line inspections on 24 December 2026, at 01:21 and 12:39 Korea time. All ten rule tests we had then passed after the changes. There are fourteen now.
 
 ## Rules we wrote ourselves
 
@@ -36,7 +36,7 @@ The default inspections know JavaScript. They do not know this game. So on 25 De
 
 Neither find was a bug a player could see. Both could have become one after a later change, so we fixed them.
 
-We tested the rules before trusting them. In a copy of the project we added a file that breaks the second and third rules on purpose, and both reported it. The first rule needed no planted mistake, because it found the real one. Our own rule also got something wrong: it flagged the SVG namespace address in our fix, which is a name and loads nothing. We narrowed the rule. The last full inspection, on 25 December, has no findings from our three rules.
+We tested the rules before trusting them. In a copy of the project we added a file that breaks the second and third rules on purpose, and both reported it. The first rule needed no planted mistake, because it found a real place in our own code. Our own rule also got something wrong: it flagged the SVG namespace address in our fix, which is a name and loads nothing. We narrowed the rule. The last full inspection, on 25 December, has no findings from our three rules.
 
 ## What it got wrong
 

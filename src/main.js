@@ -357,7 +357,11 @@ function frame(now) {
       save();
       begin('free');
     } else if (run.t >= SIGN_MS) home();
-  } else if (run.kind !== 'demo' && !BOT && (idle += ms) > IDLE_MS) home();
+  } else if (!BOT && (idle += ms) > IDLE_MS) {
+    idle = 0;
+    $('help').close(); // someone walked away with the booth keys open
+    if (run.kind !== 'demo') home();
+  }
 
   const round = roundInView(run);
   const layout = run.layouts[round];
@@ -468,7 +472,7 @@ addEventListener('keydown', (e) => {
     const reach = e.repeat ? 0.03 : 0.015;
     const [dx, dy] = MOVES[e.key];
     aim = { x: Math.min(1, Math.max(0, aim.x + dx * reach)), y: Math.min(1, Math.max(0, aim.y + dy * reach)) };
-  } else if (aim && press) {
+  } else if (run.phase === 'answer' && aim && press) {
     e.preventDefault();
     drop(aim);
   }

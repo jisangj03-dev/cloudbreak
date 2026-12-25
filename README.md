@@ -17,7 +17,7 @@ node serve.mjs
 - Game: http://localhost:4173/
 - Leaderboard for a second screen: http://localhost:4173/board.html (or press `B` in the game)
 
-After the first visit both pages also open with the server stopped and the network off.
+After the first visit to the game, both pages also open with the server stopped and the network off.
 
 Tests: `node --test`
 
@@ -29,26 +29,26 @@ Tests: `node --test`
 | `F` | Full screen |
 | `M` | Sound on or off |
 | `B` | Open the leaderboard window |
-| `Shift` `C` | On a saved result: make this run the one to beat. On the start screen: remove it |
-| `Shift` `E` | Save all scores as CSV |
+| `Shift` `C` | On the score screen of a normal run, after the score is saved: make that run the one to beat. On the start screen: remove it |
+| `Shift` `E` | Save scores as CSV (latest 5,000 games) |
 | `Shift` `X` | Clear all scores (asks first) |
-| `?` | Show these keys |
+| `?` | Show these keys (not while entering initials) |
 
-- **Nobody has to reset it.** If nobody clicks, types or moves the mouse for 25 seconds during a run, the game returns to the start screen, where it plays by itself until someone steps up. The score screen does the same after 25 seconds without a click or a key. A score nobody signed is not saved. A signed score screen closes after about nine seconds.
+- **Nobody has to reset it.** If nobody clicks, types or moves the mouse for 25 seconds during a run, the game returns to the start screen, where it plays by itself until someone steps up. The score screen does the same after 25 seconds without a click or a key. That reset does not save a score if nobody touched the initials. A signed score screen closes after about nine seconds.
 - **Scores stay on the machine.** They live in the browser's local storage. The leaderboard window reads the same storage, so it updates without Wi-Fi.
-- **Challenge a pro.** Let a player or a staff member do a run and press `Shift` `C`. Everyone after that can play the same eight rounds against them and see their pins next to their own. The leaderboard counts how many runs beat them. Play again after a duel starts a new game with new rounds.
-- **Mouse, touch or keyboard.** Arrow keys and Enter work for the whole game. Landscape and portrait screens both fit.
+- **Challenge a pro.** Let a player or a staff member do a run, save the score, and then press `Shift` `C`. Everyone after that can play the same eight rounds against them and see their pins next to their own. The leaderboard counts how many runs beat them. Play again after a duel starts a new game with new rounds.
+- **Mouse, touch or keyboard.** Arrow keys and Enter play the whole game. On the start screen, Enter starts a normal run and Tab moves to the other buttons. Landscape and portrait screens both fit.
 - **Dress it for the event.** Fill in the event name, one line of text, a logo and a QR image in `src/event.js`. They show on the start screen and on the leaderboard. Empty lines show nothing. Put the images in this folder, then reload the page once before you unplug the network.
 
 For a long unattended test, open `http://localhost:4173/?bot=1&speed=4`. The game plays itself and keeps counters in `cloudbreak.soak`.
 
 ## Scoring
 
-A pin within 3% of the field width of an enemy is worth 100 points. That falls in a straight line to zero at 25%. If every pin in a round is within 8%, the round is a clean read and pays 25 extra points per enemy. A perfect run is 3,000.
+A pin within 3% of the field width of an enemy is worth 100 points. That falls in a straight line to zero at 25%. If every enemy in a round has a pin and every pin is within 8%, the round is a clean read and pays 25 extra points per enemy. A perfect run is 3,000.
 
 Pins are matched to enemies in whichever way gives the most points, so the order you click in never matters.
 
-The score screen also shows how many of the 24 enemies you remembered, one line about your run, such as which round cost you most, and how far you are from today's first place. If two scores are equal, the faster player ranks higher. Duel scores stay off the daily board, because the eight rounds are the same every time.
+The score screen also shows how many of the 24 enemies you remembered and one line about your run, such as which round cost you most. An enemy counts as remembered when your pin is within 8% of the field width. In the average miss, a pin you never placed or one more than 25% away counts as 25%. After a normal run you also see your place today and how far you are from first. If two scores are equal, the faster player ranks higher. Duel scores stay off the daily board, because the eight rounds are the same every time.
 
 ## Where the positions come from
 
@@ -83,7 +83,7 @@ Plain JavaScript modules. No framework, no dependencies, no build step.
 | `src/board.js`, `board.html` | The second-screen leaderboard |
 | `sw.js` | Keeps everything available offline |
 
-`rules.js` has no clock, no DOM and no randomness of its own. A run can be rebuilt from its seed, which is what makes challenges fair: both players get the same eight rounds.
+`rules.js` has no clock, no DOM and no randomness of its own. A run can be rebuilt from its seed. A challenge replays the saved rounds of the run to beat, so both players get the same eight rounds.
 
 ## How it was made
 
