@@ -1,0 +1,145 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Bake the cloud texture</title>
+<!--
+  Ray-marches one tiling square of cloud from straight above and saves it as clouds.webp.
+  Red: sunlight. Green: light from the sky. Blue: how high the cloud stands.
+  Open through `npm start` at /scripts/bake-clouds.html, then move the download to /clouds.webp.
+-->
+<canvas id="c"></canvas>
+<script type="module">
+const N = +new URLSearchParams(location.search).get('size') || 2048;
+const canvas = document.getElementById('c');
+canvas.width = canvas.height = N;
+const gl = canvas.getContext('webgl2', { preserveDrawingBuffer: true, antialias: false });
+const HEAD = `#version 300 es
+precision highp float;
+precision highp int;
+uniform float N, uSlice;
+out vec4 o;
+uvec3 h3(uvec3 v){
+  v = v*1664525u+1013904223u; v.x+=v.y*v.z; v.y+=v.z*v.x; v.z+=v.x*v.y; v^=v>>16u;
+  v.x+=v.y*v.z; v.y+=v.z*v.x; v.z+=v.x*v.y; return v;
+}
+vec3 r3(ivec3 c, int P, int s){
+  c.xy = ((c.xy%P)+P)%P;
+  return vec3(h3(uvec3(c+ivec3(s,s*7,s*13+64)))>>8u)/16777216.;
+}
+// Round billows: 1 at a cell's heart, 0 far from any. Repeats every P cells.
+float billow(vec3 p, int P, int s){
+  p *= float(P); ivec3 i = ivec3(floor(p)); vec3 f = fract(p); float d = 9.;
+  for(int z=-1;z<2;z++)for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){
+    ivec3 g = ivec3(x,y,z); vec3 v = vec3(g)+r3(i+g,P,s)-f; d = min(d, dot(v,v));
+  }
+  return max(0., 1.-d*.95);
+}
+float smoothNoise(vec3 p, int P, int s){
+  p *= float(P); ivec3 i = ivec3(floor(p)); vec3 f = fract(p); f = f*f*f*(f*(f*6.-15.)+10.);
+  float v = 0.;
+  for(int k=0;k<8;k++){ ivec3 g = ivec3(k&1,(k>>1)&1,k>>2);
+    vec3 w = mix(1.-f, f, vec3(g)); v += w.x*w.y*w.z*r3(i+g,P,s).x; }
+  return v;
+}
+const float H = .20;`;
+// First pass: the cloud's density, slice by slice, into a 3D texture.
+const DENSITY = `
+float density(vec3 p){
+  float z = p.z/H;
+  if(z<0.||z>1.) return 0.;
+  vec3 q = p;
+  q.xy += .018*(vec2(smoothNoise(p,9,5), smoothNoise(p,9,6))-.5);
+  float big = smoothNoise(vec3(p.xy,0.),3,1)*.6 + smoothNoise(vec3(p.xy,.3),6,2)*.4;
+  float b = billow(q,6,11)*.56 + billow(q,13,12)*.29 + billow(q,27,13)*.15;
+  float d = b + (big-.5)*1.05 + .10 - z*1.04;
+  if(d > -.1 && d < .4){
+    float e = billow(q,54,14)*.6 + billow(q,108,15)*.4;
+    d -= (1.-e)*.16*(1.-smoothstep(.0,.4,d));
+  }
+  return clamp(d*3.2, 0., 1.);
+}
+void main(){ o = vec4(density(vec3(gl_FragCoord.xy/N, uSlice*H))); }`;
+// Second pass: look straight down through it and add up the light.
+const LIGHT = `
+uniform highp sampler3D uCloud;
+float density(vec3 p){ float z = p.z/H; return z<0.||z>1. ? 0. : textureLod(uCloud, vec3(p.xy,z), 0.).r; }
+void main(){
+  vec2 uv = vec2(gl_FragCoord.x, N-gl_FragCoord.y)/N;
+  vec3 L = normalize(vec3(-.76,-.65,.62));
+  const int STEPS = 128;
+  float dz = H/float(STEPS), T = 1., sun = 0., sky = 0., high = 0., sigma = 95.;
+  float jitter = r3(ivec3(gl_FragCoord.xy,3),4096,9).x;
+  for(int i=0;i<STEPS;i++){
+    vec3 p = vec3(uv, H-(float(i)+jitter)*dz);
+    float d = density(p + vec3((r3(ivec3(gl_FragCoord.xy,i),4096,21).xy-.5)/700., 0.)); // blur the voxel grid away
+    if(d<=0.) continue;
+    float od = 0., s = .0022, t = 0.;
+    for(int j=0;j<9;j++){ t += s; od += density(p+L*t)*s; s *= 1.42; }
+    od *= sigma;
+    // Light that has bounced a few times reaches deeper than direct light.
+    float direct = .52*exp(-od) + .30*exp(-od*.32) + .18*exp(-od*.09);
+    float up = 0.;
+    for(int j=1;j<4;j++) up += density(p+vec3(0,0,.012*float(j*j)))*.012*float(2*j-1);
+    float a = 1.-exp(-d*sigma*dz);
+    sun += T*a*direct; sky += T*a*exp(-up*sigma*.16)*(.35+.65*p.z/H); high += T*a*p.z/H;
+    T *= 1.-a;
+    if(T<.004) break;
+  }
+  o = vec4(sun, sky, high, 1.);
+}`;
+function use(body, size) {
+  const program = gl.createProgram();
+  for (const [type, source] of [[gl.VERTEX_SHADER, '#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0,1);}'], [gl.FRAGMENT_SHADER, HEAD + body]]) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, source);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    gl.attachShader(program, s);
+  }
+  gl.linkProgram(program);
+  gl.useProgram(program);
+  gl.uniform1f(gl.getUniformLocation(program, 'N'), size);
+  gl.viewport(0, 0, size, size);
+  return program;
+}
+gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+gl.enableVertexAttribArray(0);
+gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+
+const [W, D] = [1024, 128];
+const volume = gl.createTexture();
+gl.bindTexture(gl.TEXTURE_3D, volume);
+gl.texStorage3D(gl.TEXTURE_3D, 1, gl.R8, W, W, D);
+gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_WRAP_R, gl.CLAMP_TO_EDGE);
+const slices = use(DENSITY, W);
+gl.bindFramebuffer(gl.FRAMEBUFFER, gl.createFramebuffer());
+for (let z = 0; z < D; z++) {
+  gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, volume, 0, z);
+  gl.uniform1f(gl.getUniformLocation(slices, 'uSlice'), (z + 0.5) / D);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.finish();
+}
+gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+
+use(LIGHT, N);
+gl.enable(gl.SCISSOR_TEST);
+const S = 128; // small pieces, so the graphics driver never thinks we hang
+for (let y = 0; y < N; y += S) {
+  for (let x = 0; x < N; x += S) {
+    gl.scissor(x, y, S, S);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  gl.finish();
+  document.title = `Baking ${Math.round((100 * (y + S)) / N)}%`;
+  await new Promise((r) => setTimeout(r));
+}
+// Quality 1 is lossless in Chrome. Lossy WebP leaves a woven grid once the shader sharpens the height channel.
+const blob = await new Promise((r) => canvas.toBlob(r, 'image/webp', 1));
+const link = document.createElement('a');
+link.href = URL.createObjectURL(blob);
+link.download = 'clouds.webp';
+link.textContent = `Save clouds.webp (${Math.round(blob.size / 1024)} KB)`;
+document.body.prepend(link);
+document.title = 'Baked';
+</script>

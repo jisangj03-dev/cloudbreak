@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cloudbreak</title>
+<meta name="description" content="The clouds open for one second. Click where the enemies were.">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-screen="home">
+<canvas id="sky"></canvas>
+<canvas id="marks" aria-label="Playing field"></canvas>
+<p id="call" aria-live="polite"></p>
+
+<main id="home" class="side left">
+  <h1>Cloud<br>break</h1>
+  <p class="pitch">The clouds open for one second. Click where the enemies were.</p>
+  <button id="play" class="go">Play</button>
+  <button id="duel" class="alt" hidden></button>
+  <p class="key"><i class="foe"></i> enemy<br><i class="ally"></i> friendly, leave them alone<br><i class="site"></i> the bomb</p>
+</main>
+<aside class="side right" id="homeboard">
+  <h2>Best today</h2>
+  <ol class="rank"></ol>
+  <p id="source" class="small"></p>
+  <div id="event" hidden></div>
+</aside>
+
+<section id="hudleft" class="side left">
+  <p class="label">Round</p>
+  <p class="big"><span id="round">1</span><small>/8</small></p>
+  <p class="label">Enemies</p>
+  <p id="count" class="diamonds"></p>
+</section>
+<section id="hudright" class="side right">
+  <p class="label">Score</p>
+  <p class="big" id="score">0</p>
+  <p id="lead"></p>
+  <p id="story"></p>
+</section>
+
+<section id="over">
+  <div class="sheet">
+    <p id="title"></p>
+    <div class="top">
+      <p id="final" class="big"></p>
+      <p class="recall"><span id="kept" class="big"></span> enemies remembered</p>
+    </div>
+    <p id="versus"></p>
+    <dl>
+      <div><dt>Place today</dt><dd id="place"></dd></div>
+      <div><dt>Average miss, % of field</dt><dd id="miss"></dd></div>
+    </dl>
+    <p id="advice"></p>
+    <form id="sign">
+      <fieldset>
+        <legend>Your initials</legend>
+        <div class="slots"></div>
+      </fieldset>
+      <button class="go" id="save">Save score</button>
+    </form>
+    <div id="after" hidden>
+      <button class="go" id="again">Play again</button>
+      <button class="alt" id="leave">Done</button>
+    </div>
+    <div id="fuse"></div>
+  </div>
+</section>
+
+<dialog id="help">
+  <h2>Booth keys</h2>
+  <table>
+    <tr><td><kbd>R</kbd></td><td>Back to the start screen</td></tr>
+    <tr><td><kbd>F</kbd></td><td>Full screen</td></tr>
+    <tr><td><kbd>M</kbd></td><td>Sound on or off</td></tr>
+    <tr><td><kbd>B</kbd></td><td>Open the leaderboard window</td></tr>
+    <tr><td><kbd>Shift</kbd> <kbd>C</kbd></td><td>On a saved result: make this run the one to beat. On the start screen: remove it</td></tr>
+    <tr><td><kbd>Shift</kbd> <kbd>E</kbd></td><td>Save all scores as CSV</td></tr>
+    <tr><td><kbd>Shift</kbd> <kbd>X</kbd></td><td>Clear all scores</td></tr>
+  </table>
+  <form method="dialog"><button class="alt">Close</button></form>
+</dialog>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

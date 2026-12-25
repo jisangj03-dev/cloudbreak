@@ -1,0 +1,12 @@
+{
+  "name": "cloudbreak",
+  "version": "1.0.0",
+  "description": "A booth game about reading the map in a single glance.",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "node serve.mjs",
+    "test": "node --test"
+  }
+}

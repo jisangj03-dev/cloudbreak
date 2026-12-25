@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cloudbreak leaderboard</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+<style>
+  body { --u: min(1vh, 1.2vw); display: grid; grid-template-rows: auto 1fr auto; background: var(--ink); color: var(--paper); padding: 5vh 6vw; }
+  h1 { font-size: calc(var(--u) * 8); }
+  header, footer { display: flex; justify-content: space-between; align-items: baseline; gap: 4vw; }
+  #now { font: 500 calc(var(--u) * 4)/1 Digits, monospace; white-space: nowrap; }
+  .rank { align-self: center; font-size: calc(var(--u) * 5); line-height: 1.36; }
+  .rank li { display: grid !important; grid-template-columns: 2.2em 1fr auto; padding-inline: .3em; border-bottom: 1px solid #fff6e826; }
+  .rank li:first-child { font-size: 1.5em; line-height: 1.5; }
+  .rank .none { font-size: calc(var(--u) * 4) !important; border: 0; display: block !important; }
+  .rank .fresh { background: var(--paper); color: var(--ink); }
+  #event { position: fixed; right: 6vw; bottom: 12vh; justify-items: end; }
+  footer { font-size: calc(var(--u) * 2.8); }
+</style>
+</head>
+<body>
+<header><h1>Cloudbreak</h1><p id="now"></p></header>
+<ol class="rank"></ol>
+<div id="event" hidden></div>
+<footer><p id="duel"></p><p id="plays"></p></footer>
+<script type="module" src="src/board.js"></script>
+</body>
+</html>

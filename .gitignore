@@ -1,0 +1,13 @@
+# Local tools
+.impeccable/
+node_modules/
+
+# GRID match data and anything extracted from it is never committed.
+# See data/README.md.
+/data/*
+!/data/README.md
+stl-hackathon-2026-grid-starter/
+*.jsonl
+*.zst
+*.duckdb
+*.parquet

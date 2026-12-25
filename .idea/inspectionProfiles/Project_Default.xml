@@ -1,0 +1,62 @@
+<component name="InspectionProjectProfileManager">
+  <profile version="1.0">
+    <option name="myName" value="Project Default" />
+    <inspection_tool class="CustomRegExpInspection" enabled="true" level="WARNING" enabled_by_default="true">
+      <option name="myConfigurations">
+        <list>
+          <RegExpInspectionConfiguration>
+            <option name="description" value="While the clouds of a finished round close over the field, run.index has already moved on. Code that draws from it can show the next answer early. Drawing code has to ask roundInView()." />
+            <option name="name" value="Drawing code reads run.index" />
+            <option name="problemDescriptor" value="Ask roundInView(run) which round to draw. While the clouds close, run.index already points at the next round." />
+            <option name="suppressId" value="CloudbreakRoundInView" />
+            <option name="uuid" value="1cf84363-8094-5c2f-83c7-7c4ca17cd7cf" />
+            <option name="patterns">
+              <list>
+                <InspectionPattern>
+                  <option name="_fileType" value="JavaScript" />
+                  <option name="regExp" value="(?s)function paint\w*\(.{0,160}?run\.index" />
+                  <option name="searchContext" value="ANY" />
+                </InspectionPattern>
+              </list>
+            </option>
+          </RegExpInspectionConfiguration>
+          <RegExpInspectionConfiguration>
+            <option name="description" value="The game and the board have to keep working with no network, so no code may load anything from another address." />
+            <option name="name" value="Address outside the booth" />
+            <option name="problemDescriptor" value="The booth has no Wi-Fi. Ship the file with the game." />
+            <option name="suppressId" value="CloudbreakOffline" />
+            <option name="uuid" value="b694b1a1-e5d9-5ac4-9ff6-f143c7c9dd70" />
+            <option name="patterns">
+              <list>
+                <InspectionPattern>
+                  <option name="_fileType" value="JavaScript" />
+                  <option name="regExp" value="https?://(?!localhost|www\.w3\.org/)" />
+                  <option name="searchContext" value="ANY" />
+                </InspectionPattern>
+              </list>
+            </option>
+          </RegExpInspectionConfiguration>
+          <RegExpInspectionConfiguration>
+            <option name="description" value="Names on the board are typed by visitors, so text goes in with textContent." />
+            <option name="name" value="Raw HTML from a script" />
+            <option name="problemDescriptor" value="Use textContent. Strangers type names into this screen." />
+            <option name="suppressId" value="CloudbreakRawHtml" />
+            <option name="uuid" value="600d13db-de3b-5bd2-8a0d-ae369e7ea470" />
+            <option name="patterns">
+              <list>
+                <InspectionPattern>
+                  <option name="_fileType" value="JavaScript" />
+                  <option name="regExp" value="\.(innerHTML|outerHTML)\s*=|insertAdjacentHTML" />
+                  <option name="searchContext" value="ANY" />
+                </InspectionPattern>
+              </list>
+            </option>
+          </RegExpInspectionConfiguration>
+        </list>
+      </option>
+    </inspection_tool>
+    <inspection_tool class="1cf84363-8094-5c2f-83c7-7c4ca17cd7cf" enabled="true" level="WARNING" enabled_by_default="true" />
+    <inspection_tool class="600d13db-de3b-5bd2-8a0d-ae369e7ea470" enabled="true" level="WARNING" enabled_by_default="true" />
+    <inspection_tool class="b694b1a1-e5d9-5ac4-9ff6-f143c7c9dd70" enabled="true" level="WARNING" enabled_by_default="true" />
+  </profile>
+</component>
